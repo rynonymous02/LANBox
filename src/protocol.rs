@@ -37,6 +37,10 @@ pub enum Frame {
     Hello {
         device_id: String,
         device_name: String,
+        #[serde(default)]
+        tcp_port: u16,
+        #[serde(default)]
+        role: SyncRole,
     },
     ListRequest,
     ListResponse {

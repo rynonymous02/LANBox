@@ -499,6 +499,34 @@ pub fn ensure_network_ready() {
                 .output();
         }
 
+        // Explicit port rules (independent of exe path/rename) for LAN discovery, transfer, and WebDAV.
+        for (name, proto, port) in [
+            ("LANBox-UDP-47830", "UDP", "47830"),
+            ("LANBox-TCP-47831", "TCP", "47831"),
+            ("LANBox-DAV-47832", "TCP", "47832"),
+        ] {
+            let _ = std::process::Command::new("netsh")
+                .args(["advfirewall", "firewall", "delete", "rule", &format!("name={}", name)])
+                .creation_flags(CREATE_NO_WINDOW)
+                .output();
+            let _ = std::process::Command::new("netsh")
+                .args([
+                    "advfirewall",
+                    "firewall",
+                    "add",
+                    "rule",
+                    &format!("name={}", name),
+                    "dir=in",
+                    "action=allow",
+                    &format!("protocol={}", proto),
+                    &format!("localport={}", port),
+                    "profile=any",
+                    "enable=yes",
+                ])
+                .creation_flags(CREATE_NO_WINDOW)
+                .output();
+        }
+
         // Enable and start Windows WebClient service for Explorer WebDAV Host browsing (Win 7/10/11).
         let _ = std::process::Command::new("sc")
             .args(["config", "WebClient", "start=", "auto"])

@@ -242,6 +242,7 @@ impl SyncCoordinator {
             format!("255.255.255.255:{}", self.config.discovery_port)
                 .parse()
                 .expect("valid broadcast addr");
+        let subnet_broadcast = detect_subnet_broadcast(self.config.discovery_port);
 
         let mut recv_buf = [0u8; 2048];
         let mut ticker = tokio::time::interval(BEACON_INTERVAL);
@@ -262,6 +263,22 @@ impl SyncCoordinator {
                     };
                     if let Ok(beacon_bytes) = serde_json::to_vec(&beacon) {
                         let _ = socket.send_to(&beacon_bytes, broadcast_target).await;
+                        if let Some(sb) = subnet_broadcast {
+                            if sb != broadcast_target {
+                                let _ = socket.send_to(&beacon_bytes, sb).await;
+                            }
+                        }
+                        // Also send direct unicast beacons to known peers to survive AP broadcast filtering.
+                        let known_addrs: Vec<SocketAddr> = {
+                            let peers = self.peers.lock().await;
+                            peers
+                                .values()
+                                .map(|p| SocketAddr::new(p.ip, self.config.discovery_port))
+                                .collect()
+                        };
+                        for addr in known_addrs {
+                            let _ = socket.send_to(&beacon_bytes, addr).await;
+                        }
                     }
                     let (count, lost_host) = {
                         let mut peers = self.peers.lock().await;
@@ -294,7 +311,19 @@ impl SyncCoordinator {
                                     !existed
                                 };
 
+                                // Direct unicast reply so the sender discovers us even if broadcasts are one-way.
                                 if is_new {
+                                    let reply_beacon = DiscoveryBeacon {
+                                        magic: DISCOVERY_MAGIC.to_string(),
+                                        device_id: self.config.device_id.clone(),
+                                        device_name: self.config.device_name.clone(),
+                                        tcp_port: self.config.listen_port,
+                                        role: self.role().await,
+                                    };
+                                    if let Ok(rb) = serde_json::to_vec(&reply_beacon) {
+                                        let _ = socket.send_to(&rb, src).await;
+                                    }
+
                                     let peer = PeerInfo {
                                         device_id: parsed.device_id,
                                         device_name: parsed.device_name,
@@ -305,7 +334,6 @@ impl SyncCoordinator {
                                     };
                                     self.set_activity(format!("Terhubung: {}", peer.device_name)).await;
                                     let my_role = self.role().await;
-                                    // Receiver: automatically redirect Explorer sidebar pin to Host's live WebDAV folder.
                                     if matches!(my_role, SyncRole::Receiver) && matches!(peer.role, SyncRole::Host) {
                                         let unc = crate::webdav::host_unc_path(
                                             &peer.ip.to_string(),
@@ -313,8 +341,6 @@ impl SyncCoordinator {
                                         );
                                         let _ = crate::explorer::pin_to_explorer_target(&self.config.sync_dir, &unc);
                                     }
-                                    // Only auto-push full folder when BOTH sides are Dua Arah (Both).
-                                    // Host <-> Receiver operates on-demand (browse/download/upload) to save space.
                                     if matches!(my_role, SyncRole::Both) && matches!(peer.role, SyncRole::Both) {
                                         let me = self.clone();
                                         tokio::spawn(async move {
@@ -395,7 +421,7 @@ impl SyncCoordinator {
         Ok(())
     }
 
-    async fn handle_connection(&self, mut stream: TcpStream, _peer_ip: IpAddr) -> io::Result<()> {
+    async fn handle_connection(&self, mut stream: TcpStream, peer_ip: IpAddr) -> io::Result<()> {
         let _ = stream.set_nodelay(true);
         loop {
             let frame = match read_frame(&mut stream).await {
@@ -404,10 +430,25 @@ impl SyncCoordinator {
             };
 
             match frame {
-                Frame::Hello { .. } => {
+                Frame::Hello { device_id, device_name, tcp_port, role } => {
+                    if device_id != self.config.device_id {
+                        let port = if tcp_port == 0 { self.config.listen_port } else { tcp_port };
+                        let mut peers = self.peers.lock().await;
+                        peers.insert(device_id.clone(), PeerInfo {
+                            device_id,
+                            device_name,
+                            ip: peer_ip,
+                            tcp_port: port,
+                            role,
+                            last_seen: Instant::now(),
+                        });
+                        self.snapshot.lock().await.peer_count = peers.len();
+                    }
                     let reply = Frame::Hello {
                         device_id: self.config.device_id.clone(),
                         device_name: self.config.device_name.clone(),
+                        tcp_port: self.config.listen_port,
+                        role: self.role().await,
                     };
                     write_frame(&mut stream, &reply).await?;
                 }
@@ -462,6 +503,43 @@ impl SyncCoordinator {
                     sha256,
                     sender_name,
                 } => {
+                    // Register TCP sender in peer table so reverse sync works even if UDP broadcasts are filtered.
+                    let is_new_tcp_peer = {
+                        let mut peers = self.peers.lock().await;
+                        let already_ip = peers.values().any(|p| p.ip == peer_ip);
+                        if !already_ip && sender_name != self.config.device_name {
+                            peers.insert(
+                                format!("tcp-{}", peer_ip),
+                                PeerInfo {
+                                    device_id: format!("tcp-{}", peer_ip),
+                                    device_name: sender_name.clone(),
+                                    ip: peer_ip,
+                                    tcp_port: self.config.listen_port,
+                                    role: SyncRole::Both,
+                                    last_seen: Instant::now(),
+                                },
+                            );
+                            self.snapshot.lock().await.peer_count = peers.len();
+                            true
+                        } else {
+                            false
+                        }
+                    };
+                    if is_new_tcp_peer && matches!(self.role().await, SyncRole::Both) {
+                        let reverse_peer = PeerInfo {
+                            device_id: format!("tcp-{}", peer_ip),
+                            device_name: sender_name.clone(),
+                            ip: peer_ip,
+                            tcp_port: self.config.listen_port,
+                            role: SyncRole::Both,
+                            last_seen: Instant::now(),
+                        };
+                        let me = self.clone();
+                        tokio::spawn(async move {
+                            let _ = me.push_all_local_to_peer(&reverse_peer).await;
+                        });
+                    }
+
                     let staged = self.storage.create_staging_path();
                     let mut out_file = File::create(&staged).await?;
                     let mut remaining = size;
@@ -674,5 +752,20 @@ impl SyncCoordinator {
             .find(|p| matches!(p.role, SyncRole::Host))
             .cloned()
             .or_else(|| peers.into_iter().next())
+    }
+}
+
+fn detect_subnet_broadcast(port: u16) -> Option<SocketAddr> {
+    let sock = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
+    let _ = sock.connect("8.8.8.8:80");
+    match sock.local_addr().ok()?.ip() {
+        IpAddr::V4(ip) if !ip.is_loopback() && !ip.is_unspecified() => {
+            let o = ip.octets();
+            Some(SocketAddr::new(
+                IpAddr::V4(std::net::Ipv4Addr::new(o[0], o[1], o[2], 255)),
+                port,
+            ))
+        }
+        _ => None,
     }
 }
