@@ -74,8 +74,8 @@ pub async fn run_web_ui(
     explorer::ensure_drive_branding_if_mounted(&coord.config.sync_dir, coord.config.drive_letter);
     if coord.config.auto_startup {
         explorer::ensure_network_ready();
-        let _ = explorer::pin_to_explorer(&coord.config.sync_dir);
         let _ = coord.start().await;
+        coord.refresh_explorer_pin_target().await;
     }
     let cfg = Arc::new(Mutex::new(coord.config.clone()));
     let listener = TcpListener::bind("127.0.0.1:0").await?;
@@ -321,13 +321,14 @@ async fn handle_http(
                 }
             } else {
                 explorer::ensure_network_ready();
-                let sync_dir = coord.config.sync_dir.clone();
-                let _ = explorer::pin_to_explorer(&sync_dir);
+                let _ = coord.start().await;
+                coord.refresh_explorer_pin_target().await;
+                let pinned = !matches!(coord.role().await, SyncRole::Receiver)
+                    || coord.find_host_peer().await.is_some();
                 if let Ok(mut c) = cfg.lock() {
-                    c.explorer_pinned = true;
+                    c.explorer_pinned = pinned;
                     let _ = c.save();
                 }
-                let _ = coord.start().await;
             }
             write_response(&mut stream, "200 OK", "application/json", br#"{"ok":true}"#).await
         }

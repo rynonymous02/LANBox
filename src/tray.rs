@@ -120,8 +120,9 @@ pub fn start_tray_thread(
                                     c.stop().await;
                                     let _ = crate::explorer::unpin_from_explorer();
                                 } else {
-                                    let _ = crate::explorer::pin_to_explorer(&c.config.sync_dir);
+                                    crate::explorer::ensure_network_ready();
                                     let _ = c.start().await;
+                                    c.refresh_explorer_pin_target().await;
                                 }
                             });
                         }

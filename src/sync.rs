@@ -102,8 +102,11 @@ impl SyncCoordinator {
                     crate::webdav::DEFAULT_WEBDAV_PORT,
                 );
                 let _ = crate::explorer::pin_to_explorer_target(&self.config.sync_dir, &unc);
-                return;
+            } else {
+                // Receiver never falls back to pinning the local folder; wait for a Host pair.
+                let _ = crate::explorer::unpin_from_explorer();
             }
+            return;
         }
         let _ = crate::explorer::pin_to_explorer(&self.config.sync_dir);
     }
@@ -260,12 +263,17 @@ impl SyncCoordinator {
                     if let Ok(beacon_bytes) = serde_json::to_vec(&beacon) {
                         let _ = socket.send_to(&beacon_bytes, broadcast_target).await;
                     }
-                    let count = {
+                    let (count, lost_host) = {
                         let mut peers = self.peers.lock().await;
+                        let had_host = peers.values().any(|p| matches!(p.role, SyncRole::Host));
                         peers.retain(|_, p| p.last_seen.elapsed() <= PEER_TTL);
-                        peers.len()
+                        let has_host = peers.values().any(|p| matches!(p.role, SyncRole::Host));
+                        (peers.len(), had_host && !has_host)
                     };
                     self.snapshot.lock().await.peer_count = count;
+                    if lost_host && matches!(self.role().await, SyncRole::Receiver) {
+                        let _ = crate::explorer::unpin_from_explorer();
+                    }
                 }
                 res = socket.recv_from(&mut recv_buf) => {
                     if let Ok((n, src)) = res {
