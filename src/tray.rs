@@ -17,10 +17,11 @@ pub fn start_tray_thread(
         use windows_sys::Win32::UI::WindowsAndMessaging::{
             AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu,
             DispatchMessageW, GetCursorPos, GetMessageW, GetWindowLongPtrW, LoadIconW,
-            PostQuitMessage, RegisterClassW, SetForegroundWindow, SetWindowLongPtrW,
-            TrackPopupMenu, TranslateMessage, MF_SEPARATOR, MF_STRING, MSG, TPM_BOTTOMALIGN,
-            TPM_LEFTALIGN, WM_APP, WM_COMMAND, WM_CREATE, WM_DESTROY, WM_LBUTTONDBLCLK,
-            WM_LBUTTONUP, WM_RBUTTONUP, WNDCLASSW,
+            LoadImageW, PostQuitMessage, RegisterClassW, RegisterWindowMessageW,
+            SetForegroundWindow, SetWindowLongPtrW, TrackPopupMenu, TranslateMessage,
+            IDI_APPLICATION, IMAGE_ICON, LR_DEFAULTSIZE, LR_LOADFROMFILE, MF_SEPARATOR,
+            MF_STRING, MSG, TPM_BOTTOMALIGN, TPM_LEFTALIGN, WM_APP, WM_COMMAND, WM_CREATE,
+            WM_DESTROY, WM_LBUTTONDBLCLK, WM_LBUTTONUP, WM_RBUTTONUP, WNDCLASSW,
         };
 
         const WM_TRAY: u32 = WM_APP + 10;
@@ -160,6 +161,7 @@ pub fn start_tray_thread(
 
         unsafe {
             let hinst = GetModuleHandleW(std::ptr::null());
+            let _taskbar_created = RegisterWindowMessageW(wide("TaskbarCreated").as_ptr());
             let cls = wide("LANBoxTrayClass");
             let wc = WNDCLASSW {
                 style: 0,
@@ -175,6 +177,7 @@ pub fn start_tray_thread(
             };
             RegisterClassW(&wc);
 
+            let sync_dir_copy = coord.config.sync_dir.clone();
             let ctx = Box::new(TrayCtx {
                 rt,
                 coord,
@@ -201,13 +204,33 @@ pub fn start_tray_thread(
                 return;
             }
 
+            // Load crisp Lime icon from extracted .lanbox/lanbox.ico first, then embedded resource, then default.
+            let mut hicon = std::ptr::null_mut();
+            if let Ok(ico_path) = crate::explorer::ensure_icon_file(&sync_dir_copy) {
+                let ico_w = wide(&ico_path.to_string_lossy());
+                hicon = LoadImageW(
+                    std::ptr::null_mut(),
+                    ico_w.as_ptr(),
+                    IMAGE_ICON,
+                    0,
+                    0,
+                    LR_LOADFROMFILE | LR_DEFAULTSIZE,
+                );
+            }
+            if hicon.is_null() {
+                hicon = LoadIconW(hinst, 1usize as *const u16);
+            }
+            if hicon.is_null() {
+                hicon = LoadIconW(std::ptr::null_mut(), IDI_APPLICATION);
+            }
+
             let mut nid: NOTIFYICONDATAW = std::mem::zeroed();
             nid.cbSize = std::mem::size_of::<NOTIFYICONDATAW>() as u32;
             nid.hWnd = hwnd;
             nid.uID = TRAY_UID;
             nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
             nid.uCallbackMessage = WM_TRAY;
-            nid.hIcon = LoadIconW(hinst, 1usize as *const u16);
+            nid.hIcon = hicon;
 
             let tip = wide("LANBox");
             let len = tip.len().min(nid.szTip.len());
