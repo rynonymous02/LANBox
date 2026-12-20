@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LANBox</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<style>
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/poppins-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/poppins-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/poppins-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/poppins-700.woff2") format("woff2");
+}
+
+:root {
+  --bg: #08080a;
+  --sidebar: #111114;
+  --surface: #16161a;
+  --surface-hover: #1d1d22;
+  --surface-2: #1f1f25;
+  --border: #25252c;
+  --border-strong: #32323b;
+  --text: #f4f4f5;
+  --text-muted: #9a9aa6;
+  --text-dim: #6c6c78;
+  --lime: #b4f03c;
+  --lime-hover: #c5f759;
+  --lime-soft: rgba(180, 240, 60, 0.12);
+  --lime-border: rgba(180, 240, 60, 0.30);
+  --lime-text: #0a0c04;
+  --radius: 14px;
+  --radius-sm: 10px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Poppins", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input, textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button, input {
+  font-family: inherit;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Sidebar */
+.sidebar {
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  user-select: none;
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px 18px;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--lime);
+  color: var(--lime-text);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.brand-name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.brand-pc {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-dim);
+  padding: 14px 12px 6px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  text-align: left;
+}
+
+.nav-item:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.nav-item.active {
+  background: var(--lime-soft);
+  border-color: var(--lime-border);
+  color: var(--lime);
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.nav-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+.nav-item.active .nav-badge {
+  background: var(--lime);
+  color: var(--lime-text);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.switch {
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: #2b2b34;
+  position: relative;
+  transition: background 0.16s ease;
+  flex-shrink: 0;
+}
+
+.switch::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #a1a1aa;
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.switch.on {
+  background: var(--lime);
+}
+
+.switch.on::after {
+  background: var(--lime-text);
+  transform: translateX(16px);
+}
+
+.role-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.role-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 4px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+
+.role-btn:hover {
+  color: var(--text);
+}
+
+.role-btn.active {
+  background: var(--lime);
+  color: var(--lime-text);
+}
+
+/* Main */
+.main {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 28px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.search-wrap {
+  flex: 1;
+  max-width: 380px;
+  position: relative;
+}
+
+.search-wrap svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  height: 40px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0 16px 0 40px;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.14s ease;
+}
+
+.search-input:focus {
+  border-color: var(--lime-border);
+}
+
+.search-input::placeholder {
+  color: var(--text-dim);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #52525b;
+}
+
+.status-dot.online {
+  background: var(--lime);
+  box-shadow: 0 0 10px rgba(180, 240, 60, 0.55);
+}
+
+.btn {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+
+.btn-lime {
+  background: var(--lime);
+  color: var(--lime-text);
+}
+
+.btn-lime:hover {
+  background: var(--lime-hover);
+}
+
+.btn-dark {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btn-dark:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+/* Content */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 22px 28px 28px;
+}
+
+.content::-webkit-scrollbar {
+  width: 8px;
+}
+.content::-webkit-scrollbar-thumb {
+  background: #27272f;
+  border-radius: 999px;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.quick-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  color: var(--text);
+  transition: all 0.15s ease;
+  text-align: left;
+}
+
+.quick-card:hover {
+  background: var(--surface-hover);
+  border-color: var(--lime-border);
+  transform: translateY(-1px);
+}
+
+.quick-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--lime-soft);
+  color: var(--lime);
+  display: grid;
+  place-items: center;
+}
+
+.quick-title {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.tab {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.tab:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.tab.active {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  color: var(--lime);
+}
+
+/* File Grid */
+.file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.file-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.file-card:hover {
+  background: var(--surface-hover);
+  border-color: var(--lime-border);
+  transform: translateY(-2px);
+}
+
+.file-preview {
+  height: 112px;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(180, 240, 60, 0.12), transparent 55%),
+    #0e0e11;
+  border: 1px solid #202026;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--lime);
+}
+
+.file-ext {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.file-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-meta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sender-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sender-pill.remote {
+  background: var(--lime-soft);
+  color: var(--lime);
+  border-color: var(--lime-border);
+}
+
+/* List table (Archive / Peers) */
+.list-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.list-row:last-child {
+  border-bottom: none;
+}
+
+.list-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.list-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.list-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.empty-state {
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 8, 10, 0.84);
+  border: 2px dashed var(--lime);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 99;
+  color: var(--lime);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.drop-overlay.show {
+  display: flex;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 24px;
+  background: var(--surface-2);
+  border: 1px solid var(--lime-border);
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: all 0.18s ease;
+  z-index: 100;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/>
+          <path d="M4 12l8 4.5 8-4.5"/>
+          <path d="M4 16.5L12 21l8-4.5"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">LANBox</div>
+        <div class="brand-pc" id="deviceName">PC Lokal</div>
+      </div>
+    </div>
+
+    <div class="nav-label">Menu</div>
+    <nav class="nav-section">
+      <button class="nav-item active" data-view="all">
+        <span class="nav-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span>Semua File</span>
+        </span>
+        <span class="nav-badge" id="badgeAll">0</span>
+      </button>
+      <button class="nav-item" data-view="recent">
+        <span class="nav-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>Terbaru</span>
+        </span>
+      </button>
+      <button class="nav-item" data-view="archive">
+        <span class="nav-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+          <span>Arsip Konflik</span>
+        </span>
+        <span class="nav-badge" id="badgeArchive">0</span>
+      </button>
+      <button class="nav-item" data-view="peers">
+        <span class="nav-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          <span>Perangkat LAN</span>
+        </span>
+        <span class="nav-badge" id="badgePeers">0</span>
+      </button>
+      <button class="nav-item" data-view="host">
+        <span class="nav-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg>
+          <span>File di Host</span>
+        </span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="nav-label" style="padding: 2px 4px 2px;">Peran</div>
+      <div class="role-group" id="roleGroup">
+        <button class="role-btn active" data-role="both">Dua Arah</button>
+        <button class="role-btn" data-role="host">Host</button>
+        <button class="role-btn" data-role="receiver">Receiver</button>
+      </div>
+      <div class="switch-row" id="driveToggleRow">
+        <span id="driveLabel">Drive Virtual</span>
+        <span class="switch" id="driveSwitch"></span>
+      </div>
+      <div class="switch-row" id="autoStartRow">
+        <span>Auto Startup</span>
+        <span class="switch" id="autoStartSwitch"></span>
+      </div>
+      <button class="nav-item" id="btnOpenExplorer">
+        <span class="nav-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          <span>Buka Explorer</span>
+        </span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="page-title" id="pageTitle">Semua File</div>
+
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input class="search-input" id="searchInput" type="text" placeholder="Cari file atau nama PC..." />
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Siap</span>
+        </div>
+        <button class="btn btn-lime" id="btnToggle">Mulai</button>
+      </div>
+    </header>
+
+    <section class="content">
+      <div class="quick-grid">
+        <button class="quick-card" id="quickAdd">
+          <span class="quick-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <span class="quick-title">Tambah File</span>
+        </button>
+        <button class="quick-card" id="quickOpen">
+          <span class="quick-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          </span>
+          <span class="quick-title">Buka Folder</span>
+        </button>
+        <button class="quick-card" id="quickDrive">
+          <span class="quick-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15h4M15 15h2M3 10h18"/></svg>
+          </span>
+          <span class="quick-title" id="quickDriveText">Pasang Drive</span>
+        </button>
+      </div>
+
+      <div class="section-bar" id="filterBar">
+        <div class="section-title" id="sectionTitle">File Lokal &amp; LAN</div>
+        <div class="tabs">
+          <button class="tab active" data-filter="all">Semua</button>
+          <button class="tab" data-filter="doc">Dokumen</button>
+          <button class="tab" data-filter="media">Media</button>
+          <button class="tab" data-filter="other">Lainnya</button>
+        </div>
+      </div>
+
+      <div id="viewContainer"></div>
+    </section>
+  </main>
+</div>
+
+<input type="file" id="filePicker" multiple hidden />
+<div class="drop-overlay" id="dropOverlay">
+  <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+  <span>Lepas file untuk menyimpan ke LANBox</span>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  view: "all",
+  filter: "all",
+  search: "",
+  data: null,
+};
+
+const iconSvg = {
+  doc: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>',
+  media: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5L5 20"/></svg>',
+  other: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M13 2v7h7"/></svg>',
+  pc: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+};
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function fmtSize(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  return (bytes / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+async function fetchState() {
+  try {
+    const res = await fetch("/api/state", { cache: "no-store" });
+    if (!res.ok) return;
+    state.data = await res.json();
+    render();
+  } catch (_) {}
+}
+
+function render() {
+  const d = state.data;
+  if (!d) return;
+
+  document.getElementById("deviceName").textContent = d.device_name;
+  document.getElementById("badgeAll").textContent = d.files.length;
+  document.getElementById("badgeArchive").textContent = d.archive.length;
+  document.getElementById("badgePeers").textContent = d.peer_count;
+
+  const dot = document.getElementById("statusDot");
+  dot.classList.toggle("online", d.running);
+  document.getElementById("statusText").textContent = d.running ? "Aktif" : "Berhenti";
+  document.getElementById("btnToggle").textContent = d.running ? "Berhenti" : "Mulai";
+
+  const sw = document.getElementById("driveSwitch");
+  const hasDrive = !!d.drive_letter;
+  sw.classList.toggle("on", hasDrive);
+  document.getElementById("driveLabel").textContent = hasDrive ? `Drive Virtual (${d.drive_letter}:)` : "Drive Virtual";
+  document.getElementById("quickDriveText").textContent = hasDrive ? `Lepas Drive (${d.drive_letter}:)` : "Pasang Drive";
+  document.getElementById("autoStartSwitch").classList.toggle("on", !!d.auto_startup);
+
+  document.querySelectorAll(".role-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.role === d.role);
+  });
+
+  const titles = {
+    all: "Semua File",
+    recent: "Terbaru",
+    archive: "Arsip Konflik",
+    peers: "Perangkat LAN",
+    host: "File di Host",
+  };
+  document.getElementById("pageTitle").textContent = titles[state.view];
+
+  const filterBar = document.getElementById("filterBar");
+  filterBar.style.display = (state.view === "all" || state.view === "recent") ? "flex" : "none";
+
+  const container = document.getElementById("viewContainer");
+  const q = state.search.trim().toLowerCase();
+
+  if (state.view === "host") {
+    const rf = state.remoteFiles;
+    if (!rf || !rf.ok) {
+      container.innerHTML = '<div class="empty-state">Belum ada perangkat Host terdeteksi. Pastikan Host aktif di LAN yang sama.</div>';
+      return;
+    }
+    const items = (rf.files || []).filter(f => !q || f.name.toLowerCase().includes(q));
+    container.innerHTML = `
+      <div class="section-bar">
+        <div class="section-title">Host: ${esc(rf.host_name)} (${esc(rf.host_role)})</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn btn-dark" id="btnMountHost">${state.hostDrive ? `Lepas Drive (${state.hostDrive}:)` : "Mount Drive Host"}</button>
+          <button class="btn btn-lime" id="btnUploadHost">Upload ke Host</button>
+        </div>
+      </div>
+      ${items.length ? `<div class="list-card">` + items.map(f => `
+        <div class="list-row">
+          <div class="list-main">
+            <div>
+              <div class="list-title">${esc(f.name)}</div>
+              <div class="list-sub">${fmtSize(f.size)} · ${esc(f.modified_label)} · Dari: ${esc(f.sender)}</div>
+            </div>
+          </div>
+          <button class="btn btn-dark" data-dl="${esc(f.rel_path)}" data-host="${esc(rf.host_name)}">Download</button>
+        </div>
+      `).join("") + `</div>` : '<div class="empty-state">Folder Host masih kosong.</div>'}
+    `;
+    const mountBtn = document.getElementById("btnMountHost");
+    if (mountBtn) {
+      mountBtn.addEventListener("click", async () => {
+        if (state.hostDrive) {
+          await fetch("/api/unmount-host?letter=" + encodeURIComponent(state.hostDrive), { method: "POST" });
+          showToast(`Drive ${state.hostDrive}: dilepas.`);
+          state.hostDrive = null;
+          render();
+          return;
+        }
+        const res = await fetch("/api/mount-host", { method: "POST" });
+        if (res.ok) {
+          const j = await res.json();
+          if (j.ok && j.drive_letter) {
+            state.hostDrive = j.drive_letter;
+            showToast(`Drive Host ${j.drive_letter}: aktif.`);
+          } else {
+            showToast("Membuka folder Host di Explorer.");
+          }
+          render();
+        } else {
+          showToast("Gagal memasang drive Host.");
+        }
+      });
+    }
+    const upBtn = document.getElementById("btnUploadHost");
+    if (upBtn) {
+      upBtn.addEventListener("click", () => {
+        state.uploadTarget = "host";
+        picker.click();
+      });
+    }
+    container.querySelectorAll("[data-dl]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const res = await fetch("/api/download?peer=" + encodeURIComponent(btn.dataset.host) + "&name=" + encodeURIComponent(btn.dataset.dl), { method: "POST" });
+        if (res.ok) {
+          const j = await res.json();
+          showToast(j.status === "conflict_renamed" ? "Konflik aman: " + j.saved_as : "Diunduh: " + j.saved_as);
+          fetchState();
+        } else {
+          showToast("Gagal mengunduh file.");
+        }
+      });
+    });
+    return;
+  }
+
+  if (state.view === "peers") {
+    const peers = d.peers.filter(p => !q || p.name.toLowerCase().includes(q));
+    if (!peers.length) {
+      container.innerHTML = '<div class="empty-state">Belum ada perangkat lain terhubung di jaringan LAN.</div>';
+      return;
+    }
+    container.innerHTML = '<div class="list-card">' + peers.map(p => `
+      <div class="list-row">
+        <div class="list-main">
+          <span class="status-dot online"></span>
+          <div>
+            <div class="list-title">${esc(p.name)}</div>
+            <div class="list-sub">Terhubung di LAN</div>
+          </div>
+        </div>
+        <span class="sender-pill remote">${esc(p.role_label || "Dua Arah")}</span>
+      </div>
+    `).join("") + '</div>';
+    return;
+  }
+
+  if (state.view === "archive") {
+    const items = d.archive.filter(a =>
+      !q || a.name.toLowerCase().includes(q) || a.sender.toLowerCase().includes(q) || a.saved_as.toLowerCase().includes(q)
+    );
+    if (!items.length) {
+      container.innerHTML = '<div class="empty-state">Belum ada arsip konflik file.</div>';
+      return;
+    }
+    container.innerHTML = '<div class="list-card">' + items.map(a => `
+      <div class="list-row">
+        <div class="list-main">
+          <div>
+            <div class="list-title">${esc(a.name)}</div>
+            <div class="list-sub">Versi baru: ${esc(a.saved_as)} · ${fmtSize(a.size)}</div>
+          </div>
+        </div>
+        <span class="sender-pill remote">${iconSvg.pc}<span>Dari: ${esc(a.sender)}</span></span>
+      </div>
+    `).join("") + '</div>';
+    return;
+  }
+
+  let files = [...d.files];
+  if (state.view === "recent") {
+    files.sort((a, b) => b.modified_unix - a.modified_unix);
+  }
+  if (state.filter !== "all") {
+    files = files.filter(f => f.category === state.filter);
+  }
+  if (q) {
+    files = files.filter(f =>
+      f.name.toLowerCase().includes(q) || f.sender.toLowerCase().includes(q)
+    );
+  }
+
+  if (!files.length) {
+    container.innerHTML = '<div class="empty-state">Belum ada file. Tarik file ke jendela ini atau klik Tambah File.</div>';
+    return;
+  }
+
+  container.innerHTML = '<div class="file-grid">' + files.map(f => {
+    const icon = iconSvg[f.category] || iconSvg.other;
+    const pillClass = f.is_local ? "sender-pill" : "sender-pill remote";
+    return `
+      <article class="file-card" data-rel="${esc(f.rel_path)}" title="${esc(f.rel_path)}">
+        <div class="file-preview">
+          ${icon}
+          <span class="file-ext">${esc(f.ext || "FILE")}</span>
+        </div>
+        <div class="file-name">${esc(f.name)}</div>
+        <div class="file-meta">
+          <span>${fmtSize(f.size)}</span>
+          <span>${esc(f.modified_label)}</span>
+        </div>
+        <div class="${pillClass}">
+          ${iconSvg.pc}
+          <span>Dari: ${esc(f.sender)}</span>
+        </div>
+      </article>
+    `;
+  }).join("") + '</div>';
+
+  container.querySelectorAll(".file-card").forEach(card => {
+    card.addEventListener("click", () => {
+      const rel = card.dataset.rel;
+      fetch("/api/open-file?name=" + encodeURIComponent(rel), { method: "POST" });
+    });
+  });
+}
+
+async function uploadFiles(fileList) {
+  const endpoint = state.uploadTarget === "host" ? "/api/upload-host?name=" : "/api/upload?name=";
+  state.uploadTarget = "local";
+  for (const file of fileList) {
+    const res = await fetch(endpoint + encodeURIComponent(file.name), {
+      method: "POST",
+      body: file,
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.status === "conflict_renamed") {
+        showToast("Konflik aman: " + json.saved_as);
+      } else if (json.status === "skip_identical") {
+        showToast("File sudah identik.");
+      } else {
+        showToast(endpoint.includes("host") ? "Terupload ke Host: " + json.saved_as : "Tersimpan: " + json.saved_as);
+      }
+    } else {
+      showToast("Gagal mengirim file.");
+    }
+  }
+  fetchState();
+  if (state.view === "host") fetchRemoteFiles();
+}
+
+async function fetchRemoteFiles() {
+  try {
+    const res = await fetch("/api/remote-files", { cache: "no-store" });
+    if (res.ok) {
+      state.remoteFiles = await res.json();
+      if (state.view === "host") render();
+    }
+  } catch (_) {}
+}
+
+document.querySelectorAll(".nav-item[data-view]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-item[data-view]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.view = btn.dataset.view;
+    if (state.view === "host") fetchRemoteFiles();
+    render();
+  });
+});
+
+document.querySelectorAll(".tab[data-filter]").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab[data-filter]").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    state.filter = tab.dataset.filter;
+    render();
+  });
+});
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  state.search = e.target.value;
+  render();
+});
+
+document.getElementById("btnToggle").addEventListener("click", async () => {
+  await fetch("/api/toggle", { method: "POST" });
+  fetchState();
+});
+
+document.getElementById("btnOpenExplorer").addEventListener("click", () => {
+  fetch("/api/open", { method: "POST" });
+});
+
+document.getElementById("quickOpen").addEventListener("click", () => {
+  fetch("/api/open", { method: "POST" });
+});
+
+async function toggleDrive() {
+  const res = await fetch("/api/drive", { method: "POST" });
+  if (res.ok) {
+    const j = await res.json();
+    showToast(j.drive_letter ? `Drive ${j.drive_letter}: aktif.` : "Drive dilepas.");
+  }
+  fetchState();
+}
+
+document.getElementById("driveToggleRow").addEventListener("click", toggleDrive);
+document.getElementById("quickDrive").addEventListener("click", toggleDrive);
+document.getElementById("autoStartRow").addEventListener("click", async () => {
+  const res = await fetch("/api/auto-startup", { method: "POST" });
+  if (res.ok) {
+    const j = await res.json();
+    showToast(j.auto_startup ? "Auto Startup aktif." : "Auto Startup nonaktif.");
+  }
+  fetchState();
+});
+
+document.querySelectorAll(".role-btn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const mode = btn.dataset.role;
+    const res = await fetch("/api/role?mode=" + encodeURIComponent(mode), { method: "POST" });
+    if (res.ok) {
+      const j = await res.json();
+      showToast("Peran: " + j.role_label);
+    }
+    fetchState();
+  });
+});
+
+const picker = document.getElementById("filePicker");
+document.getElementById("quickAdd").addEventListener("click", () => picker.click());
+picker.addEventListener("change", () => {
+  if (picker.files.length) uploadFiles(picker.files);
+  picker.value = "";
+});
+
+const overlay = document.getElementById("dropOverlay");
+let dragDepth = 0;
+window.addEventListener("dragenter", e => {
+  e.preventDefault();
+  dragDepth++;
+  overlay.classList.add("show");
+});
+window.addEventListener("dragover", e => e.preventDefault());
+window.addEventListener("dragleave", () => {
+  dragDepth--;
+  if (dragDepth <= 0) {
+    dragDepth = 0;
+    overlay.classList.remove("show");
+  }
+});
+window.addEventListener("drop", e => {
+  e.preventDefault();
+  dragDepth = 0;
+  overlay.classList.remove("show");
+  if (e.dataTransfer && e.dataTransfer.files.length) {
+    uploadFiles(e.dataTransfer.files);
+  }
+});
+
+fetchState();
+setInterval(fetchState, 2000);
+</script>
+</body>
+</html>

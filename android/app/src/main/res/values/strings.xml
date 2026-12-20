@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LANBox</string>
+    <string name="notif_channel_name">Sinkronisasi LAN</string>
+    <string name="notif_running">Sinkronisasi lokal aktif</string>
+</resources>

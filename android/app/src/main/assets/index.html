@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>LANBox</title>
+<style>
+@font-face { font-family: "Poppins"; font-weight: 400; src: url("fonts/poppins-400.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 500; src: url("fonts/poppins-500.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 600; src: url("fonts/poppins-600.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 700; src: url("fonts/poppins-700.woff2") format("woff2"); }
+
+:root {
+  --bg: #08080b;
+  --surface: #131317;
+  --surface-2: #1c1c22;
+  --border: #25252d;
+  --text: #f4f4f6;
+  --muted: #9898a6;
+  --dim: #666673;
+  --lime: #b4f03c;
+  --lime-soft: rgba(180, 240, 60, 0.13);
+  --lime-border: rgba(180, 240, 60, 0.34);
+  --dark-ink: #0a0c04;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Poppins", sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input, textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button, input { font-family: inherit; }
+
+.page {
+  padding: 18px 18px 116px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.user-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--lime);
+  border: none;
+  color: var(--dark-ink);
+  display: grid;
+  place-items: center;
+}
+
+.hello {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sub {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.status-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.status-btn.on {
+  border-color: var(--lime-border);
+  background: var(--lime-soft);
+  color: var(--lime);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #52525b;
+}
+
+.dot.on {
+  background: var(--lime);
+  box-shadow: 0 0 8px rgba(180, 240, 60, 0.7);
+}
+
+.hero-title {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin-bottom: 14px;
+}
+
+/* Search */
+.search-box {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.search-box svg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--dim);
+}
+
+.search-input {
+  width: 100%;
+  height: 46px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0 18px 0 44px;
+  font-size: 13.5px;
+  outline: none;
+}
+
+.search-input:focus { border-color: var(--lime-border); }
+.search-input::placeholder { color: var(--dim); }
+
+/* Storage Banner Card */
+.storage-panel {
+  border-radius: 22px;
+  background: linear-gradient(135deg, #b4f03c 0%, #8cd123 100%);
+  color: var(--dark-ink);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.storage-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.storage-panel-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.storage-chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.storage-chip {
+  border: none;
+  border-radius: 16px;
+  background: rgba(10, 12, 4, 0.10);
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--dark-ink);
+}
+
+.chip-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #0a0c04;
+  color: var(--lime);
+  display: grid;
+  place-items: center;
+}
+
+.chip-name {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.chip-meta {
+  font-size: 10px;
+  opacity: 0.78;
+  font-weight: 500;
+}
+
+/* Quick Pills */
+.pill-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.pill-btn {
+  flex: 1;
+  min-width: 96px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.pill-btn.active {
+  background: var(--lime-soft);
+  border-color: var(--lime-border);
+  color: var(--lime);
+}
+
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0 12px;
+}
+
+.sec-title {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.sec-link {
+  background: none;
+  border: none;
+  color: var(--lime);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* File Cards */
+.file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 12px 14px;
+}
+
+.file-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #0d0d11;
+  border: 1px solid #23232b;
+  color: var(--lime);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.file-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.file-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-meta {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sender-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.sender-tag.remote {
+  background: var(--lime-soft);
+  color: var(--lime);
+}
+
+.row-action {
+  border: 1px solid var(--lime-border);
+  background: var(--lime-soft);
+  color: var(--lime);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* Path bar */
+.path-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.path-text {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.back-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* Role Selector */
+.role-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+  background: #0d0d11;
+  border-radius: 14px;
+  padding: 5px;
+}
+
+.role-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 9px 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.role-btn.active {
+  background: var(--lime);
+  color: var(--dark-ink);
+}
+
+.main-btn {
+  width: 100%;
+  height: 46px;
+  border-radius: 14px;
+  border: none;
+  background: var(--lime);
+  color: var(--dark-ink);
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+.main-btn.stop {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.perm-banner {
+  background: var(--surface);
+  border: 1px dashed var(--lime-border);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.empty {
+  text-align: center;
+  padding: 36px 20px;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 18px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* Floating Pill Bottom Navbar */
+.floating-nav-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  display: flex;
+  justify-content: center;
+  padding: 0 18px;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.floating-nav {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  max-width: 390px;
+  height: 66px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(14, 14, 18, 0.96);
+  border: 1px solid #2b2b34;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(14px);
+}
+
+.fnav-item {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  transition: all 0.16s ease;
+}
+
+.fnav-item.active {
+  background: var(--surface-2);
+  color: var(--lime);
+}
+
+.fnav-add {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: none;
+  background: var(--lime);
+  color: var(--dark-ink);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 20px rgba(180, 240, 60, 0.38);
+}
+
+.toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: #18181f;
+  border: 1px solid var(--lime-border);
+  color: var(--text);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 99;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="page" id="appRoot"></div>
+
+<div class="floating-nav-wrap">
+  <nav class="floating-nav">
+    <button class="fnav-item active" data-tab="home" aria-label="Home">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
+    </button>
+    <button class="fnav-item" data-tab="files" aria-label="Files">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    </button>
+    <button class="fnav-add" id="btnAdd" aria-label="Tambah File">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="fnav-item" data-tab="lan" aria-label="LAN">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+    </button>
+    <button class="fnav-item" data-tab="archive" aria-label="Arsip">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+    </button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const app = {
+  tab: "home",
+  rootType: "lanbox",
+  currentPath: "",
+  search: "",
+  state: null,
+  browse: null,
+};
+
+const icons = {
+  folder: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  file: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+  search: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  phone: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>',
+  sd: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M9 6v3M12 6v3M15 6v3"/></svg>',
+  box: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M9 11V6l3-3 3 3v5"/></svg>',
+  back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>',
+  logo: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></svg>',
+};
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function fmtSize(b) {
+  if (!b) return "0 B";
+  if (b < 1024) return b + " B";
+  if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+  if (b < 1073741824) return (b / 1048576).toFixed(1) + " MB";
+  return (b / 1073741824).toFixed(1) + " GB";
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 2300);
+}
+
+function refreshData() {
+  if (!window.AndroidBridge) return;
+  try {
+    app.state = JSON.parse(AndroidBridge.getState());
+  } catch (_) {}
+  if (app.tab === "files") {
+    try {
+      app.browse = JSON.parse(AndroidBridge.listDir(app.rootType, app.currentPath));
+    } catch (_) {}
+  }
+  render();
+}
+
+function openTab(tab) {
+  app.tab = tab;
+  document.querySelectorAll(".fnav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  refreshData();
+}
+
+function openStorage(rootType) {
+  app.rootType = rootType;
+  app.currentPath = "";
+  openTab("files");
+}
+
+function renderHeader(d) {
+  return `
+    <div class="header">
+      <div class="user-row">
+        <div class="avatar">${icons.logo}</div>
+        <div>
+          <div class="hello">${esc(d.device_name)}</div>
+          <div class="sub">${esc(d.role_label)} · ${d.peer_count} perangkat LAN</div>
+        </div>
+      </div>
+      <button class="status-btn ${d.running ? "on" : ""}" onclick="toggleSync()">
+        <span class="dot ${d.running ? "on" : ""}"></span>
+        <span>${d.running ? "Aktif" : "Mati"}</span>
+      </button>
+    </div>
+  `;
+}
+
+function renderHome(d) {
+  const q = app.search.toLowerCase();
+  const files = d.files.filter(f => !q || f.name.toLowerCase().includes(q) || f.sender.toLowerCase().includes(q));
+  return `
+    ${renderHeader(d)}
+    <div class="hero-title">LANBox Mobile</div>
+    <div class="search-box">
+      ${icons.search}
+      <input class="search-input" placeholder="Cari file atau nama PC..." value="${esc(app.search)}" oninput="app.search=this.value;render();" />
+    </div>
+    <div class="storage-panel">
+      <div class="storage-panel-top">
+        <span class="storage-panel-title">Penyimpanan</span>
+        <span style="font-size:11.5px;font-weight:600;">${d.files.length} file LAN</span>
+      </div>
+      <div class="storage-chips">
+        <button class="storage-chip" onclick="openStorage('lanbox')">
+          <span class="chip-icon">${icons.box}</span>
+          <span class="chip-name">LANBox</span>
+          <span class="chip-meta">${d.files.length} item</span>
+        </button>
+        <button class="storage-chip" onclick="openStorage('internal')">
+          <span class="chip-icon">${icons.phone}</span>
+          <span class="chip-name">Internal</span>
+          <span class="chip-meta">${esc(d.internal_free)}</span>
+        </button>
+        <button class="storage-chip" onclick="openStorage('external')">
+          <span class="chip-icon">${icons.sd}</span>
+          <span class="chip-name">External</span>
+          <span class="chip-meta">${d.has_external ? esc(d.external_free) : "Kosong"}</span>
+        </button>
+      </div>
+    </div>
+    <div class="sec-head">
+      <span class="sec-title">File Terbaru</span>
+      <button class="sec-link" onclick="openStorage('lanbox')">Lihat Semua</button>
+    </div>
+    ${files.length ? `<div class="file-list">${files.slice(0, 12).map(f => `
+      <div class="file-row" onclick="AndroidBridge.openPath('${esc(f.abs_path)}')">
+        <div class="file-ico">${icons.file}</div>
+        <div class="file-info">
+          <div class="file-name">${esc(f.name)}</div>
+          <div class="file-meta">
+            <span>${fmtSize(f.size)}</span>
+            <span class="sender-tag ${f.is_local ? "" : "remote"}">Dari: ${esc(f.sender)}</span>
+          </div>
+        </div>
+      </div>`).join("")}</div>` : `<div class="empty">Belum ada file di LANBox. Tekan tombol + untuk menambah file.</div>`}
+  `;
+}
+
+function renderFiles(d) {
+  const b = app.browse || { path: "", items: [], can_up: false, needs_permission: false, display_path: "LANBox" };
+  const q = app.search.toLowerCase();
+  const items = (b.items || []).filter(i => !q || i.name.toLowerCase().includes(q));
+  return `
+    ${renderHeader(d)}
+    <div class="hero-title">File Manager</div>
+    <div class="pill-row">
+      <button class="pill-btn ${app.rootType === "lanbox" ? "active" : ""}" onclick="openStorage('lanbox')">LANBox</button>
+      <button class="pill-btn ${app.rootType === "internal" ? "active" : ""}" onclick="openStorage('internal')">Internal</button>
+      <button class="pill-btn ${app.rootType === "external" ? "active" : ""}" onclick="openStorage('external')">External</button>
+    </div>
+    ${b.needs_permission ? `
+      <div class="perm-banner">
+        <div style="font-size:12px;color:var(--muted);">Izinkan akses penyimpanan penuh untuk membuka memori internal &amp; external.</div>
+        <button class="row-action" onclick="AndroidBridge.requestStoragePermission()">Izinkan</button>
+      </div>` : ""}
+    <div class="path-bar">
+      ${b.can_up ? `<button class="back-btn" onclick="goUp()">${icons.back}</button>` : ""}
+      <span class="path-text">${esc(b.display_path)}</span>
+    </div>
+    ${items.length ? `<div class="file-list">${items.map(it => `
+      <div class="file-row">
+        <div class="file-ico" onclick="onItemClick(${it.is_dir}, '${esc(it.path)}')">${it.is_dir ? icons.folder : icons.file}</div>
+        <div class="file-info" onclick="onItemClick(${it.is_dir}, '${esc(it.path)}')">
+          <div class="file-name">${esc(it.name)}</div>
+          <div class="file-meta">
+            <span>${it.is_dir ? "Folder" : fmtSize(it.size)}</span>
+            ${it.sender ? `<span class="sender-tag ${it.is_local ? "" : "remote"}">Dari: ${esc(it.sender)}</span>` : ""}
+          </div>
+        </div>
+        ${(!it.is_dir && app.rootType !== "lanbox") ? `<button class="row-action" onclick="sendToLanbox('${esc(it.path)}')">Kirim</button>` : ""}
+      </div>`).join("")}</div>` : `<div class="empty">${app.rootType === "external" && !d.has_external ? "Kartu SD / penyimpanan external tidak terdeteksi." : "Folder ini kosong."}</div>`}
+  `;
+}
+
+function renderLan(d) {
+  return `
+    ${renderHeader(d)}
+    <div class="hero-title">Perangkat LAN</div>
+    <div class="role-card">
+      <div style="font-size:13px;font-weight:600;">Peran Perangkat</div>
+      <div class="role-grid">
+        <button class="role-btn ${d.role === "both" ? "active" : ""}" onclick="setRole('both')">Dua Arah</button>
+        <button class="role-btn ${d.role === "host" ? "active" : ""}" onclick="setRole('host')">Host</button>
+        <button class="role-btn ${d.role === "receiver" ? "active" : ""}" onclick="setRole('receiver')">Receiver</button>
+      </div>
+      <button class="main-btn ${d.running ? "stop" : ""}" onclick="toggleSync()">
+        ${d.running ? "Berhenti Sinkron" : "Mulai Sinkron"}
+      </button>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 12px;border-radius:12px;background:#0d0d11;border:1px solid var(--border);" onclick="toggleAutoStart()">
+        <span style="font-size:12.5px;font-weight:500;">Auto Startup</span>
+        <span class="sender-tag ${d.auto_start ? "remote" : ""}">${d.auto_start ? "Aktif" : "Nonaktif"}</span>
+      </div>
+    </div>
+    <div class="sec-head">
+      <span class="sec-title">Terhubung (${d.peer_count})</span>
+    </div>
+    ${d.peers.length ? `<div class="file-list">${d.peers.map(p => `
+      <div class="file-row">
+        <div class="file-ico"><span class="dot on"></span></div>
+        <div class="file-info">
+          <div class="file-name">${esc(p.name)}</div>
+          <div class="file-meta"><span>Terhubung di LAN</span></div>
+        </div>
+        <span class="sender-tag remote">${esc(p.role_label)}</span>
+      </div>`).join("")}</div>` : `<div class="empty">Belum ada komputer atau HP lain terhubung di Wi-Fi / LAN yang sama.</div>`}
+    <div class="sec-head" style="margin-top:18px;">
+      <span class="sec-title">File di Host</span>
+      <button class="sec-link" onclick="loadHostFiles()">Muat Ulang</button>
+    </div>
+    ${renderHostList()}
+  `;
+}
+
+function renderHostList() {
+  const hf = app.hostFiles;
+  if (!hf || !hf.ok) {
+    return `<div class="empty">Tekan Muat Ulang saat Host aktif untuk melihat dan download file dari Host.</div>`;
+  }
+  const files = hf.files || [];
+  if (!files.length) return `<div class="empty">Folder Host (${esc(hf.host_name)}) masih kosong.</div>`;
+  return `<div class="file-list">${files.map(f => `
+    <div class="file-row">
+      <div class="file-ico">${icons.file}</div>
+      <div class="file-info">
+        <div class="file-name">${esc(f.rel_path)}</div>
+        <div class="file-meta">
+          <span>${fmtSize(f.size)}</span>
+          <span class="sender-tag remote">Dari: ${esc(f.sender)}</span>
+        </div>
+      </div>
+      <button class="row-action" onclick="downloadHostFile('${esc(f.rel_path)}')">Unduh</button>
+    </div>`).join("")}</div>`;
+}
+
+function loadHostFiles() {
+  if (!window.AndroidBridge) return;
+  try {
+    app.hostFiles = JSON.parse(AndroidBridge.getHostFiles());
+    render();
+  } catch (_) {}
+}
+
+function downloadHostFile(rel) {
+  if (!window.AndroidBridge) return;
+  const msg = AndroidBridge.downloadFromHost(rel);
+  toast(msg);
+  refreshData();
+}
+
+function renderArchive(d) {
+  return `
+    ${renderHeader(d)}
+    <div class="hero-title">Arsip Konflik</div>
+    ${d.archive.length ? `<div class="file-list">${d.archive.map(a => `
+      <div class="file-row">
+        <div class="file-ico">${icons.file}</div>
+        <div class="file-info">
+          <div class="file-name">${esc(a.name)}</div>
+          <div class="file-meta">
+            <span>${esc(a.saved_as)}</span>
+            <span class="sender-tag remote">Dari: ${esc(a.sender)}</span>
+          </div>
+        </div>
+      </div>`).join("")}</div>` : `<div class="empty">Belum ada arsip konflik anti timpa.</div>`}
+  `;
+}
+
+function render() {
+  const d = app.state;
+  const root = document.getElementById("appRoot");
+  if (!d) {
+    root.innerHTML = '<div class="empty">Memuat...</div>';
+    return;
+  }
+  if (app.tab === "home") root.innerHTML = renderHome(d);
+  else if (app.tab === "files") root.innerHTML = renderFiles(d);
+  else if (app.tab === "lan") root.innerHTML = renderLan(d);
+  else root.innerHTML = renderArchive(d);
+}
+
+function toggleSync() {
+  if (!window.AndroidBridge) return;
+  const on = AndroidBridge.toggleSync();
+  toast(on ? "Sinkronisasi aktif." : "Sinkronisasi berhenti.");
+  setTimeout(refreshData, 250);
+}
+
+function setRole(role) {
+  if (!window.AndroidBridge) return;
+  AndroidBridge.setRole(role);
+  toast("Peran diperbarui.");
+  refreshData();
+}
+
+function toggleAutoStart() {
+  if (!window.AndroidBridge) return;
+  const on = AndroidBridge.toggleAutoStart();
+  toast(on ? "Auto Startup aktif." : "Auto Startup nonaktif.");
+  refreshData();
+}
+
+function onItemClick(isDir, path) {
+  if (isDir) {
+    app.currentPath = path;
+    refreshData();
+  } else {
+    AndroidBridge.openPath(path);
+  }
+}
+
+function goUp() {
+  if (app.browse && app.browse.parent_path !== undefined) {
+    app.currentPath = app.browse.parent_path;
+    refreshData();
+  }
+}
+
+function sendToLanbox(path) {
+  if (!window.AndroidBridge) return;
+  const msg = AndroidBridge.importLocalFile(path);
+  toast(msg);
+  refreshData();
+}
+
+document.querySelectorAll(".fnav-item").forEach(btn => {
+  btn.addEventListener("click", () => openTab(btn.dataset.tab));
+});
+
+document.getElementById("btnAdd").addEventListener("click", () => {
+  if (window.AndroidBridge) AndroidBridge.pickFileToImport();
+});
+
+refreshData();
+setInterval(refreshData, 2500);
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Rust build artifacts
+/target/
+/win7/target/
+
+# Android / Gradle build artifacts
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+*.iml
+
+# Temporary / local runtime files
+.lanbox/
+*.tmp
+*.part
+*.rar
+/dist/*.rar
+/dist/*.exe
+/dist/*.apk

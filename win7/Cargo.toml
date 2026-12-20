@@ -1,0 +1,38 @@
+[package]
+name = "lanbox"
+version = "0.1.0"
+edition = "2021"
+description = "LANBox - Windows 7 compatible build (Rust 1.77.2)"
+build = "../build.rs"
+
+[[bin]]
+name = "lanbox-win7"
+path = "../src/main.rs"
+
+[dependencies]
+tokio = { version = "=1.37.0", features = ["rt-multi-thread", "net", "io-util", "fs", "sync", "time", "macros"] }
+serde = { version = "=1.0.197", features = ["derive"] }
+serde_json = "=1.0.115"
+sha2 = "=0.10.8"
+hex = "=0.4.3"
+uuid = { version = "=1.8.0", features = ["v4"] }
+chrono = "=0.4.38"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.59.0", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Controls",
+    "Win32_UI_Shell",
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Registry",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
