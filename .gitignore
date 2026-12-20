@@ -15,5 +15,3 @@
 *.part
 *.rar
 /dist/*.rar
-/dist/*.exe
-/dist/*.apk
