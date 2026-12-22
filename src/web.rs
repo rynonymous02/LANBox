@@ -229,6 +229,90 @@ async fn handle_http(
         ("GET", "/fonts/poppins-700.woff2") => {
             write_response(&mut stream, "200 OK", "font/woff2", FONT_700).await
         }
+        ("GET", "/api/preview") => {
+            let rel = match query.get("name") {
+                Some(r) if !r.is_empty() => r,
+                _ => return write_response(&mut stream, "400 Bad Request", "text/plain", b"Bad Request").await,
+            };
+            match coord.storage.resolve_safe_path(rel) {
+                Ok(abs) if abs.exists() && abs.is_file() => {
+                    match crate::preview::extract_preview_from_file(&abs) {
+                        Some((mime, bytes)) => {
+                            write_response_cached(&mut stream, mime, &bytes).await
+                        }
+                        None => write_response(&mut stream, "404 Not Found", "text/plain", b"No Preview").await,
+                    }
+                }
+                _ => write_response(&mut stream, "404 Not Found", "text/plain", b"Not Found").await,
+            }
+        }
+        ("GET", "/api/remote-preview") => {
+            let rel = match query.get("name") {
+                Some(r) if !r.is_empty() => r.clone(),
+                _ => return write_response(&mut stream, "400 Bad Request", "text/plain", b"Bad Request").await,
+            };
+            let ext = Path::new(&rel)
+                .extension()
+                .map(|e| e.to_string_lossy().to_ascii_lowercase())
+                .unwrap_or_default();
+            if !crate::preview::is_previewable_ext(&ext) {
+                return write_response(&mut stream, "404 Not Found", "text/plain", b"No Preview").await;
+            }
+            let peer_opt = if let Some(name) = query.get("peer").filter(|s| !s.is_empty()) {
+                coord.find_peer_by_name(name).await
+            } else {
+                coord.find_host_peer().await
+            };
+            match peer_opt {
+                Some(peer) => {
+                    let addr = std::net::SocketAddr::new(peer.ip, crate::webdav::DEFAULT_WEBDAV_PORT);
+                    if let Ok(Ok(mut tcp)) = tokio::time::timeout(
+                        std::time::Duration::from_secs(4),
+                        TcpStream::connect(addr),
+                    )
+                    .await
+                    {
+                        let encoded = rel
+                            .split('/')
+                            .map(percent_encode_seg)
+                            .collect::<Vec<_>>()
+                            .join("/");
+                        let req = format!(
+                            "GET /{} HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n\r\n",
+                            encoded, peer.ip
+                        );
+                        let _ = tcp.write_all(req.as_bytes()).await;
+                        let _ = tcp.flush().await;
+                        let mut resp = Vec::new();
+                        let mut rbuf = [0u8; 32 * 1024];
+                        let mut ok = false;
+                        while let Ok(n) = tcp.read(&mut rbuf).await {
+                            if n == 0 {
+                                ok = true;
+                                break;
+                            }
+                            resp.extend_from_slice(&rbuf[..n]);
+                            if resp.len() > 24 * 1024 * 1024 {
+                                break;
+                            }
+                        }
+                        if ok {
+                            if let Some(hdr_end) = find_subslice(&resp, b"\r\n\r\n") {
+                                let head = String::from_utf8_lossy(&resp[..hdr_end]);
+                                if head.contains(" 200 ") {
+                                    let body = &resp[hdr_end + 4..];
+                                    if let Some((mime, bytes)) = crate::preview::extract_preview_from_bytes(&ext, body) {
+                                        return write_response_cached(&mut stream, mime, &bytes).await;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    write_response(&mut stream, "404 Not Found", "text/plain", b"No Preview").await
+                }
+                None => write_response(&mut stream, "404 Not Found", "text/plain", b"No Host").await,
+            }
+        }
         ("GET", "/api/state") => {
             let snap = coord.snapshot().await;
             let _ = coord.storage.scan_local_files(&coord.config.device_name).await;
@@ -688,6 +772,32 @@ async fn handle_http(
     }
 }
 
+async fn write_response_cached(
+    stream: &mut TcpStream,
+    content_type: &str,
+    body: &[u8],
+) -> io::Result<()> {
+    let header = format!(
+        "HTTP/1.1 200 OK\r\nContent-Type: {}\r\nContent-Length: {}\r\nCache-Control: public, max-age=120\r\nConnection: close\r\n\r\n",
+        content_type,
+        body.len()
+    );
+    stream.write_all(header.as_bytes()).await?;
+    stream.write_all(body).await?;
+    stream.flush().await
+}
+
+fn percent_encode_seg(seg: &str) -> String {
+    let mut out = String::with_capacity(seg.len());
+    for b in seg.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
+            _ => out.push_str(&format!("%{:02X}", b)),
+        }
+    }
+    out
+}
+
 async fn write_response(
     stream: &mut TcpStream,
     status: &str,
@@ -759,7 +869,7 @@ fn hex_val(b: u8) -> Option<u8> {
 fn categorize_ext(ext: &str) -> &'static str {
     match ext {
         "pdf" | "doc" | "docx" | "xls" | "xlsx" | "ppt" | "pptx" | "txt" | "md" | "csv" | "rtf" => "doc",
-        "png" | "jpg" | "jpeg" | "gif" | "webp" | "bmp" | "svg" | "mp4" | "mkv" | "mov" | "avi" | "mp3" | "wav" | "flac" => "media",
+        "png" | "jpg" | "jpeg" | "gif" | "webp" | "bmp" | "svg" | "ico" | "cdr" | "mp4" | "mkv" | "mov" | "avi" | "mp3" | "wav" | "flac" => "media",
         _ => "other",
     }
 }

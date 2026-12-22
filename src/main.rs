@@ -2,6 +2,7 @@
 
 mod config;
 mod explorer;
+mod preview;
 mod protocol;
 mod storage;
 mod sync;

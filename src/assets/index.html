@@ -313,11 +313,18 @@ button, input {
 
 .search-wrap {
   flex: 1;
-  max-width: 380px;
+  max-width: 440px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-field {
+  flex: 1;
   position: relative;
 }
 
-.search-wrap svg {
+.search-field svg {
   position: absolute;
   left: 14px;
   top: 50%;
@@ -332,11 +339,54 @@ button, input {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 0 16px 0 40px;
+  padding: 0 34px 0 40px;
   color: var(--text);
   font-size: 13px;
   outline: none;
   transition: border-color 0.14s ease;
+}
+
+.search-clear {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.search-clear.show {
+  display: flex;
+}
+
+.search-btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--lime-border);
+  background: var(--lime-soft);
+  color: var(--lime);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.14s ease;
+}
+
+.search-btn:hover {
+  background: var(--lime);
+  color: var(--lime-text);
 }
 
 .search-input:focus {
@@ -541,7 +591,7 @@ button, input {
 }
 
 .file-preview {
-  height: 112px;
+  height: 128px;
   border-radius: 10px;
   background:
     radial-gradient(circle at 80% 20%, rgba(180, 240, 60, 0.12), transparent 55%),
@@ -553,6 +603,74 @@ button, input {
   justify-content: center;
   gap: 6px;
   color: var(--lime);
+  overflow: hidden;
+  position: relative;
+}
+
+.file-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.file-preview .ext-corner {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(8, 8, 10, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--lime);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 5, 7, 0.88);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px;
+  z-index: 120;
+}
+
+.lightbox.show {
+  display: flex;
+}
+
+.lightbox-img {
+  max-width: min(90vw, 980px);
+  max-height: 76vh;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: #0d0d11;
+  object-fit: contain;
+}
+
+.lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(90vw, 980px);
+}
+
+.lightbox-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .file-ext {
@@ -782,8 +900,17 @@ button, input {
       <div class="page-title" id="pageTitle">Semua File</div>
 
       <div class="search-wrap">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input class="search-input" id="searchInput" type="text" placeholder="Cari file atau nama PC..." />
+        <div class="search-field">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input class="search-input" id="searchInput" type="text" placeholder="Cari file atau nama PC..." />
+          <button class="search-clear" id="btnSearchClear" type="button" aria-label="Hapus">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <button class="search-btn" id="btnSearch" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <span>Cari</span>
+        </button>
       </div>
 
       <div class="topbar-actions">
@@ -838,11 +965,67 @@ button, input {
   <span>Lepas file untuk menyimpan ke LANBox</span>
 </div>
 <div class="toast" id="toast"></div>
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-bar">
+    <div class="lightbox-title" id="lightboxTitle"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-dark" id="lightboxOpen">Buka di Explorer</button>
+      <button class="btn btn-lime" id="lightboxClose">Tutup</button>
+    </div>
+  </div>
+  <img class="lightbox-img" id="lightboxImg" src="" alt="" />
+</div>
 
 <script>
+const PREVIEW_EXTS = new Set(["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg", "ico", "cdr"]);
+
+function getExt(name) {
+  const idx = String(name || "").lastIndexOf(".");
+  return idx >= 0 ? name.slice(idx + 1).toLowerCase() : "";
+}
+
+function previewInnerHtml(src, ext, fallbackSvg) {
+  if (!PREVIEW_EXTS.has(ext)) {
+    return `${fallbackSvg}<span class="file-ext">${esc(ext || "FILE")}</span>`;
+  }
+  const safeExt = esc(ext.toUpperCase());
+  return `<img src="${src}" loading="lazy" alt="" onerror="this.remove();this.nextElementSibling.style.display='flex';this.parentElement.querySelector('.ext-corner').style.display='none';" />`
+    + `<div style="display:none;flex-direction:column;align-items:center;gap:6px;">${fallbackSvg}<span class="file-ext">${safeExt}</span></div>`
+    + `<span class="ext-corner">${safeExt}</span>`;
+}
+
+function openLightbox(title, imgSrc, relPath, isRemote, hostName) {
+  const lb = document.getElementById("lightbox");
+  document.getElementById("lightboxTitle").textContent = title;
+  document.getElementById("lightboxImg").src = imgSrc;
+  state.lightboxTarget = { relPath, isRemote, hostName };
+  lb.classList.add("show");
+}
+
+function closeLightbox() {
+  document.getElementById("lightbox").classList.remove("show");
+  document.getElementById("lightboxImg").src = "";
+}
+
+document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+document.getElementById("lightbox").addEventListener("click", e => {
+  if (e.target.id === "lightbox") closeLightbox();
+});
+document.getElementById("lightboxOpen").addEventListener("click", () => {
+  const t = state.lightboxTarget;
+  if (!t) return;
+  if (t.isRemote) {
+    fetch("/api/download?peer=" + encodeURIComponent(t.hostName) + "&name=" + encodeURIComponent(t.relPath), { method: "POST" })
+      .then(() => { showToast("Diunduh ke LANBox."); fetchState(); });
+  } else {
+    fetch("/api/open-file?name=" + encodeURIComponent(t.relPath), { method: "POST" });
+  }
+});
+
 const state = {
   view: "all",
   filter: "all",
+  hostLayout: "grid",
   search: "",
   data: null,
 };
@@ -931,26 +1114,66 @@ function render() {
       return;
     }
     const items = (rf.files || []).filter(f => !q || f.name.toLowerCase().includes(q));
+    const isGrid = state.hostLayout !== "list";
+    const bodyHtml = !items.length
+      ? '<div class="empty-state">Folder Host masih kosong.</div>'
+      : isGrid
+        ? `<div class="file-grid">` + items.map(f => {
+            const ext = getExt(f.name);
+            const src = "/api/remote-preview?peer=" + encodeURIComponent(rf.host_name) + "&name=" + encodeURIComponent(f.rel_path);
+            const canPreview = PREVIEW_EXTS.has(ext);
+            return `
+              <article class="file-card" data-host-preview="${canPreview ? esc(src) : ""}" data-host-rel="${esc(f.rel_path)}" data-host-name="${esc(rf.host_name)}" data-title="${esc(f.name)}">
+                <div class="file-preview">${previewInnerHtml(src, ext, iconSvg[canPreview ? "media" : "other"])}</div>
+                <div class="file-name">${esc(f.name)}</div>
+                <div class="file-meta">
+                  <span>${fmtSize(f.size)}</span>
+                  <span>${esc(f.modified_label)}</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <span class="sender-pill remote" style="flex:1;min-width:0;">${iconSvg.pc}<span>${esc(f.sender)}</span></span>
+                  <button class="btn btn-dark" style="height:28px;padding:0 10px;font-size:11.5px;" data-dl="${esc(f.rel_path)}" data-host="${esc(rf.host_name)}">Unduh</button>
+                </div>
+              </article>
+            `;
+          }).join("") + `</div>`
+        : `<div class="list-card">` + items.map(f => `
+            <div class="list-row">
+              <div class="list-main">
+                <div>
+                  <div class="list-title">${esc(f.name)}</div>
+                  <div class="list-sub">${fmtSize(f.size)} · ${esc(f.modified_label)} · Dari: ${esc(f.sender)}</div>
+                </div>
+              </div>
+              <button class="btn btn-dark" data-dl="${esc(f.rel_path)}" data-host="${esc(rf.host_name)}">Download</button>
+            </div>
+          `).join("") + `</div>`;
+
     container.innerHTML = `
       <div class="section-bar">
         <div class="section-title">Host: ${esc(rf.host_name)} (${esc(rf.host_role)})</div>
         <div style="display:flex;gap:8px;align-items:center;">
+          <div class="tabs" style="margin-right:4px;">
+            <button class="tab ${isGrid ? "active" : ""}" id="btnHostGrid">Gallery</button>
+            <button class="tab ${!isGrid ? "active" : ""}" id="btnHostList">List</button>
+          </div>
           <button class="btn btn-dark" id="btnMountHost">${state.hostDrive ? `Lepas Drive (${state.hostDrive}:)` : "Mount Drive Host"}</button>
           <button class="btn btn-lime" id="btnUploadHost">Upload ke Host</button>
         </div>
       </div>
-      ${items.length ? `<div class="list-card">` + items.map(f => `
-        <div class="list-row">
-          <div class="list-main">
-            <div>
-              <div class="list-title">${esc(f.name)}</div>
-              <div class="list-sub">${fmtSize(f.size)} · ${esc(f.modified_label)} · Dari: ${esc(f.sender)}</div>
-            </div>
-          </div>
-          <button class="btn btn-dark" data-dl="${esc(f.rel_path)}" data-host="${esc(rf.host_name)}">Download</button>
-        </div>
-      `).join("") + `</div>` : '<div class="empty-state">Folder Host masih kosong.</div>'}
+      ${bodyHtml}
     `;
+    const gBtn = document.getElementById("btnHostGrid");
+    const lBtn = document.getElementById("btnHostList");
+    if (gBtn) gBtn.addEventListener("click", () => { state.hostLayout = "grid"; render(); });
+    if (lBtn) lBtn.addEventListener("click", () => { state.hostLayout = "list"; render(); });
+    container.querySelectorAll("[data-host-preview]").forEach(card => {
+      card.addEventListener("click", e => {
+        if (e.target.closest("[data-dl]")) return;
+        const p = card.dataset.hostPreview;
+        if (p) openLightbox(card.dataset.title, p, card.dataset.hostRel, true, card.dataset.hostName);
+      });
+    });
     const mountBtn = document.getElementById("btnMountHost");
     if (mountBtn) {
       mountBtn.addEventListener("click", async () => {
@@ -1062,11 +1285,12 @@ function render() {
   container.innerHTML = '<div class="file-grid">' + files.map(f => {
     const icon = iconSvg[f.category] || iconSvg.other;
     const pillClass = f.is_local ? "sender-pill" : "sender-pill remote";
+    const src = "/api/preview?name=" + encodeURIComponent(f.rel_path);
+    const canPreview = PREVIEW_EXTS.has((f.ext || "").toLowerCase());
     return `
-      <article class="file-card" data-rel="${esc(f.rel_path)}" title="${esc(f.rel_path)}">
+      <article class="file-card" data-rel="${esc(f.rel_path)}" data-preview="${canPreview ? esc(src) : ""}" data-title="${esc(f.name)}" title="${esc(f.rel_path)}">
         <div class="file-preview">
-          ${icon}
-          <span class="file-ext">${esc(f.ext || "FILE")}</span>
+          ${previewInnerHtml(src, (f.ext || "").toLowerCase(), icon)}
         </div>
         <div class="file-name">${esc(f.name)}</div>
         <div class="file-meta">
@@ -1083,8 +1307,13 @@ function render() {
 
   container.querySelectorAll(".file-card").forEach(card => {
     card.addEventListener("click", () => {
-      const rel = card.dataset.rel;
-      fetch("/api/open-file?name=" + encodeURIComponent(rel), { method: "POST" });
+      const p = card.dataset.preview;
+      if (p) {
+        openLightbox(card.dataset.title, p, card.dataset.rel, false, "");
+      } else {
+        const rel = card.dataset.rel;
+        fetch("/api/open-file?name=" + encodeURIComponent(rel), { method: "POST" });
+      }
     });
   });
 }
@@ -1143,9 +1372,25 @@ document.querySelectorAll(".tab[data-filter]").forEach(tab => {
   });
 });
 
-document.getElementById("searchInput").addEventListener("input", e => {
-  state.search = e.target.value;
+const searchInput = document.getElementById("searchInput");
+const searchClear = document.getElementById("btnSearchClear");
+function applySearch() {
+  state.search = searchInput.value;
+  searchClear.classList.toggle("show", state.search.length > 0);
   render();
+}
+searchInput.addEventListener("input", applySearch);
+searchInput.addEventListener("keydown", e => {
+  if (e.key === "Enter") applySearch();
+});
+document.getElementById("btnSearch").addEventListener("click", () => {
+  applySearch();
+  searchInput.focus();
+});
+searchClear.addEventListener("click", () => {
+  searchInput.value = "";
+  applySearch();
+  searchInput.focus();
 });
 
 document.getElementById("btnToggle").addEventListener("click", async () => {
